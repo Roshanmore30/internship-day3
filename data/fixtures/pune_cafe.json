@@ -1,0 +1,32 @@
+[
+  {
+    "source_id": 2683614313,
+    "type": "node",
+    "lat": 18.5196,
+    "lon": 73.8553,
+    "tags": {"amenity": "cafe", "name": "Cafe Goodluck"},
+    "attribution": "© OpenStreetMap contributors",
+    "city": "Pune",
+    "category": "cafe"
+  },
+  {
+    "source_id": 2683614314,
+    "type": "node",
+    "lat": 18.5204,
+    "lon": 73.8567,
+    "tags": {"amenity": "cafe", "name": "Vaishali Restaurant"},
+    "attribution": "© OpenStreetMap contributors",
+    "city": "Pune",
+    "category": "cafe"
+  },
+  {
+    "source_id": 2683614315,
+    "type": "node",
+    "lat": 18.5291,
+    "lon": 73.8744,
+    "tags": {"amenity": "cafe", "name": "German Bakery"},
+    "attribution": "© OpenStreetMap contributors",
+    "city": "Pune",
+    "category": "cafe"
+  }
+]

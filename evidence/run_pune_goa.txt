@@ -1,0 +1,11 @@
+# Evidence
+
+## 1. run_pune_goa.txt
+Real terminal output:
+- Pune cafe = 3 records (Fixture A)
+- Goa hospital = 2 records (Fixture B)
+- 429 handled with 5 sec wait + 1 retry + fixture fallback
+
+## 2. How to reproduce
+```powershell
+python connectors/osm.py

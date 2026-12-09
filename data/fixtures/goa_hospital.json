@@ -1,0 +1,22 @@
+[
+  {
+    "source_id": 3456789011,
+    "type": "node",
+    "lat": 15.4909,
+    "lon": 73.8278,
+    "tags": {"amenity": "hospital", "name": "Goa Medical College"},
+    "attribution": "© OpenStreetMap contributors",
+    "city": "Goa",
+    "category": "hospital"
+  },
+  {
+    "source_id": 3456789012,
+    "type": "node",
+    "lat": 15.2437,
+    "lon": 73.9327,
+    "tags": {"amenity": "hospital", "name": "Navelim Health Centre"},
+    "attribution": "© OpenStreetMap contributors",
+    "city": "Goa",
+    "category": "hospital"
+  }
+]
