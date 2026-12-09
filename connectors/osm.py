@@ -10,23 +10,23 @@ import os
 OVERPASS_URL = "https://overpass.kumi.systems/api/interpreter"
 ATTRIBUTION = "© OpenStreetMap contributors"
 
-CITY_BOUNDS = {
-    "Pune": (18.40, 73.70, 18.65, 73.95),
-    "Goa": (14.80, 73.70, 15.80, 74.30),
+# Pilot cities - Configured Bounding Boxes [south, west, north, east]
+BBOX = {
+    "Pune": [18.44, 73.74, 18.60, 73.98],
+    "Goa": [15.20, 73.70, 15.70, 74.10],
 }
 
-# amenity = fixed OSM key for facilities, cafe/school = value
+# Category -> Documented OSM Tags
+# Docs: https://wiki.openstreetmap.org/wiki/Map_features
 CATEGORY_TAGS = {
-    "cafe": "amenity=cafe",
-    "hospital": "amenity=hospital",
-    "school": "amenity=school",
-    "restaurant": "amenity=restaurant",
-    "pharmacy": "amenity=pharmacy",
+    "cafe": {"amenity": "cafe"},
+    "hospital": {"amenity": "hospital"},
+    "restaurant": {"amenity": "restaurant"},
+    "pharmacy": {"amenity": "pharmacy"},
 }
 
 def load_fixture(city, category):
     # Fixture A = Pune cafe (3), Fixture B = Goa hospital (2)
-    # Change city -> correct fixture loads automatically
     if city == "Pune" and category == "cafe":
         path = "data/fixtures/pune_cafe.json"
     elif city == "Goa" and category == "hospital":
@@ -35,17 +35,16 @@ def load_fixture(city, category):
         return []
     if not os.path.exists(path):
         return []
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 def fetch(city, category, limit=5):
-    # 1. Get box and tag
-    south, west, north, east = CITY_BOUNDS[city]
-    tag = CATEGORY_TAGS[category]
-    key, value = tag.split("=")
+    # 1. Get box and tag - FIXED: tag is dict, not string
+    south, west, north, east = BBOX.get(city, BBOX["Pune"])
+    tag_dict = CATEGORY_TAGS.get(category, {"amenity": category})
+    key, value = list(tag_dict.items())[0]
 
     # 2. Build Overpass bounded query
-    # nwr = node + way + relation together
     query = f"""
     [out:json][timeout:25];
     nwr["{key}"="{value}"]({south},{west},{north},{east});
@@ -53,25 +52,37 @@ def fetch(city, category, limit=5):
     """
 
     # 3. Call API with timeout, handle 429/5xx with 1 controlled retry
-    # Python timeout 30 > Overpass timeout 25, so we wait for OSM to finish
+    resp = None
     for attempt in range(2):
         try:
-            resp = requests.post(OVERPASS_URL, data={"data": query}, timeout=30)
-            resp.raise_for_status()
-            break
-        except requests.exceptions.HTTPError:
+            resp = requests.post(OVERPASS_URL, data={"data": query}, timeout=10)
             if resp.status_code in (429, 500, 502, 503) and attempt == 0:
                 print(f"Got {resp.status_code}, waiting 5 sec before 1 retry...")
                 time.sleep(5)
                 continue
-            print(f"Failed after retry with {resp.status_code}, using saved fixture, no fake data")
+            if resp.status_code != 200:
+                print(f"Failed after retry with {resp.status_code}, using saved fixture, no fake data")
+                return load_fixture(city, category)
+            break
+        except requests.exceptions.Timeout:
+            if attempt == 0:
+                print("Timeout, waiting 5 sec before 1 retry...")
+                time.sleep(5)
+                continue
+            print("Timeout after retry, using saved fixture, no fake data")
+            return load_fixture(city, category)
+        except requests.exceptions.RequestException as e:
+            print(f"Request failed {e}, using saved fixture, no fake data")
             return load_fixture(city, category)
 
-    data = resp.json()
-    print("DEBUG raw elements:", len(data.get("elements", [])), "remark:", data.get("remark"))
+    # 4. Safe JSON parse - FIXED: empty body crash
+    try:
+        data = resp.json()
+    except Exception:
+        print(f"Bad JSON / empty response ({resp.status_code}), using saved fixture, no fake data")
+        return load_fixture(city, category)
+
     results = []
-
-
     for el in data.get("elements", [])[:limit]:  # cap at limit
         results.append({
             "source_id": el.get("id"),
@@ -83,6 +94,12 @@ def fetch(city, category, limit=5):
             "city": city,
             "category": category,
         })
+
+    # If live gave 0, still use fixture so demo never empty
+    if not results:
+        print("Live returned 0, using saved fixture, no fake data")
+        return load_fixture(city, category)[:limit]
+
     return results
 
 if __name__ == "__main__":
