@@ -1,0 +1,11 @@
+﻿{
+  "cities": {
+    "Pune": {"bbox": [18.44, 73.74, 18.60, 73.98], "source": "Overpass API"},
+    "Goa": {"bbox": [15.20, 73.70, 15.70, 74.10], "source": "Overpass API"}
+  },
+  "categories": {
+    "cafe": {"amenity": "cafe"},
+    "hospital": {"amenity": "hospital"}
+  },
+  "licence": "ODbL, Attribution: © OpenStreetMap contributors"
+}
