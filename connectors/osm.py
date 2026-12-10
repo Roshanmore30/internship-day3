@@ -53,9 +53,9 @@ def fetch(city, category, limit=5):
 
     # 3. Call API with timeout, handle 429/5xx with 1 controlled retry
     resp = None
-    for attempt in range(2):
+    for attempt in range(3):
         try:
-            resp = requests.post(OVERPASS_URL, data={"data": query}, timeout=10)
+            resp = requests.post(OVERPASS_URL, data={"data": query}, timeout=20)
             if resp.status_code in (429, 500, 502, 503) and attempt == 0:
                 print(f"Got {resp.status_code}, waiting 5 sec before 1 retry...")
                 time.sleep(5)
